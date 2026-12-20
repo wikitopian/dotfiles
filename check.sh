@@ -65,6 +65,13 @@ run_nvim_check "Tree-sitter attachment" \
   "+lua assert(vim.wait(5000, function() return vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()] ~= nil end), 'Tree-sitter did not attach')" \
   +qa
 
+run_nvim_check "Quarto prose mode & Tree-sitter attachment" \
+  "+enew" \
+  "+setfiletype quarto" \
+  "+lua assert(vim.wo.wrap and vim.wo.linebreak and vim.wo.breakindent and vim.wo.breakindentopt == 'list:-1' and vim.wo.colorcolumn == '' and vim.wo.spell, 'Prose buffer options did not attach on quarto')" \
+  "+lua assert(vim.wait(5000, function() return vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()] ~= nil end), 'Markdown Tree-sitter did not attach on quarto')" \
+  +qa
+
 run_nvim_check "vtsls attachment" \
   "+enew" \
   "+setfiletype javascript" \

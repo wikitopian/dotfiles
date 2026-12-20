@@ -85,13 +85,28 @@ vim.opt.wildmode = "longest:full,full"
 vim.opt.wildignorecase = true
 vim.opt.wildignore:append({ "*/node_modules/*", "*/.git/*", "*/vendor/*" })
 
--- Prose mode for markdown and text files
+vim.opt.smoothscroll = true
+
+-- Prose mode for Markdown, Quarto (.qmd), and plain text
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = { "markdown", "text" },
-  callback = function()
+  pattern = { "markdown", "quarto", "text" },
+  callback = function(args)
     vim.opt_local.wrap = true
     vim.opt_local.linebreak = true
     vim.opt_local.breakindent = true
+    vim.opt_local.breakindentopt = "list:-1"
+    vim.opt_local.formatlistpat = [[^\s*\%(\d\+[\]:.)}\t ]\|[-*+]\s\+\)]]
+    vim.opt_local.textwidth = 0
+    vim.opt_local.colorcolumn = ""
+    vim.opt_local.spell = true
+    vim.opt_local.spelllang = "en_us"
+    vim.opt_local.spelloptions = "camel"
+
+    local opts = { buffer = args.buf, expr = true, silent = true }
+    vim.keymap.set({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", opts)
+    vim.keymap.set({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", opts)
+    vim.keymap.set({ "n", "x" }, "0", "g0", { buffer = args.buf, silent = true })
+    vim.keymap.set({ "n", "x" }, "$", "g$", { buffer = args.buf, silent = true })
   end,
 })
 
@@ -119,9 +134,10 @@ require("which-key").setup({
 -- Tree-sitter
 local treesitter_languages = {
   "lua", "vim", "vimdoc", "javascript", "typescript", "tsx",
-  "markdown", "json", "html", "css", "bash", "yaml", "dockerfile", "graphql",
+  "markdown", "markdown_inline", "json", "html", "css", "bash", "yaml", "dockerfile", "graphql",
   "sql", "scss", "toml", "regex", "gitignore", "python", "go", "rust",
 }
+vim.treesitter.language.register("markdown", "quarto")
 local configured_languages = {}
 for _, language in ipairs(treesitter_languages) do
   configured_languages[language] = true
@@ -164,6 +180,7 @@ require("minuet").setup({
   request_timeout = 3,
   virtualtext = {
     auto_trigger_ft = { "*" },
+    auto_trigger_ignore_ft = { "markdown", "quarto", "text" },
   },
   provider_options = {
     gemini = {
